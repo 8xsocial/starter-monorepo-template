@@ -16,17 +16,10 @@ const SCRIPT = fileURLToPath(new URL('./check-template-clean.mjs', import.meta.u
 
 const LOG = '.claude-logs/2026-09-24_10-00-00_abcd1234.md'
 
-test('the template may keep the log directory README and .gitkeep', () => {
+test('the template may keep session logs, from either agent', () => {
 	assert.equal(reasonToReject('.claude-logs/README.md'), null)
-	assert.equal(reasonToReject('.claude-logs/.gitkeep'), null)
-	assert.equal(reasonToReject('.codex-logs/.gitkeep'), null)
-})
-
-test('a session log is rejected, from either agent and at any depth', () => {
-	assert.match(reasonToReject(LOG), /session log/)
-	assert.match(reasonToReject('.codex-logs/session.md'), /session log/)
-	assert.match(reasonToReject('apps/web/.claude-logs/session.md'), /session log/)
-	assert.match(reasonToReject('.claude-logs/archive/README.md'), /session log/)
+	assert.equal(reasonToReject(LOG), null)
+	assert.equal(reasonToReject('.codex-logs/session.md'), null)
 })
 
 test('anything under .claude/worktrees is rejected, including a gitlink to the directory', () => {
@@ -54,7 +47,7 @@ test('the template reports every leak', () => {
 	})
 	assert.deepEqual(
 		leaks.map((leak) => leak.path),
-		[LOG, '.claude/worktrees/agent-1']
+		['.claude/worktrees/agent-1']
 	)
 })
 
@@ -119,23 +112,23 @@ test('CLI: an unrenamed copy with committed logs passes', () => {
 	}
 })
 
-test('CLI: the template with only the README passes', () => {
-	const root = repoWith({ name: TEMPLATE_PACKAGE_NAME, files: ['.claude-logs/README.md'] })
+test('CLI: the template with committed logs passes', () => {
+	const root = repoWith({ name: TEMPLATE_PACKAGE_NAME, files: ['.claude-logs/README.md', LOG] })
 	try {
 		const result = runCheck(root)
 		assert.equal(result.status, 0, result.stderr)
-		assert.match(result.stdout, /tracks no session logs/)
+		assert.match(result.stdout, /tracks no agent worktrees/)
 	} finally {
 		rmSync(root, { recursive: true, force: true })
 	}
 })
 
-test('CLI: the template with a committed log fails and names it', () => {
-	const root = repoWith({ name: TEMPLATE_PACKAGE_NAME, files: ['.claude-logs/README.md', LOG] })
+test('CLI: the template with a committed worktree fails and names it', () => {
+	const root = repoWith({ name: TEMPLATE_PACKAGE_NAME, files: ['.claude/worktrees/agent-1/x.txt'] })
 	try {
 		const result = runCheck(root)
 		assert.equal(result.status, 1)
-		assert.match(result.stderr, new RegExp(LOG.replaceAll('.', '\\.')))
+		assert.match(result.stderr, /\.claude\/worktrees\/agent-1/)
 		assert.match(result.stderr, /git rm -r --cached/)
 	} finally {
 		rmSync(root, { recursive: true, force: true })

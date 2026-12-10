@@ -27,7 +27,7 @@ passed".
 
 ```bash
 npm run check:secrets    # every tracked file, session logs included
-npm run check:template   # the template tracks no session logs or worktrees; a play passes
+npm run check:template   # the template tracks no agent worktrees; a play passes
 npm run typecheck        # web, mobile, @app/contract and @app/brand
 npm run lint             # 0 errors and 0 warnings (--max-warnings=0)
 npm run format:check     # if this fails, run `npm run format`: always safe, never ask first

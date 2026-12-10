@@ -116,8 +116,8 @@ The subject can still say what changed for the person using the app, in plain wo
   logic never share a commit. Not one commit per fix: batch the fixes.
 - The `commit-msg` hook checks the format and CI's `commits` job checks it again over the whole
   branch. A rejected message is rewritten, never bypassed.
-- **Session logs (in a play):** stage `.claude-logs/` separately, just before the push. The
-  template repository itself keeps none (`CLAUDE.md`).
+- **Session logs:** stage `.claude-logs/` separately, just before the push;
+  `.githooks/pre-push` refuses a push while one is uncommitted (`CLAUDE.md`).
 
 ## 6. Push the branch
 

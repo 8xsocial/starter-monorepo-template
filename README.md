@@ -35,8 +35,8 @@ Plus:
   [`docs/rules/`](docs/rules/), and project memory in [`docs/memory/`](docs/memory/MEMORY.md).
 - **`.claude/`** — [`settings.json`](.claude/settings.json): a deny list that keeps Claude's
   Read tool off real env files, a `SessionStart` hook ([`session-brief.py`](.claude/session-brief.py))
-  that puts the play's standing rules into every session, and a `SessionEnd` hook
-  ([`log-session.py`](.claude/log-session.py)) that writes the build log. The repo's skills live
+  that puts the play's standing rules into every session, and the session-log hooks
+  ([`log-session.py`](.claude/log-session.py)) that write the build log. The repo's skills live
   in [`.claude/skills/`](.claude/skills/): `events`, `play-api`, `admin`, `spec`, `ship`,
   `local-review` and `store-review`.
 - **`.githooks/`** — `pre-commit` scans staged files for secrets and `commit-msg` checks
@@ -125,9 +125,8 @@ comes from, and how to make yourself an admin.
 Every item here ships in the template with a placeholder. The launch checklist,
 [`docs/LAUNCH_TODO.md`](docs/LAUNCH_TODO.md), repeats them as boxes to tick.
 
-1. **Root `package.json` → `name`** (and `description`). Claude session logging is already on
-   in your copy ([below](#claude-build-logs-set-up-for-you)); only the template's own repo keeps
-   no logs.
+1. **Root `package.json` → `name`** (and `description`). Then clear the template's own session
+   logs, so your play starts with none: `find .claude-logs .codex-logs -type f ! -name README.md -delete`.
 2. **The npm scope `@app/`** → your own, everywhere it appears: `package.json` files, imports,
    `apps/web/next.config.mjs` (`transpilePackages`), the root scripts, `ci.yml`
    (`--workspace=@app/web`), docs and skills. From the repository root:
@@ -177,23 +176,20 @@ Every item here ships in the template with a placeholder. The launch checklist,
 
 ## Claude build logs (set up for you)
 
-In a play, every Claude Code session is logged to markdown **automatically**.
-The `SessionEnd` hook in [`.claude/settings.json`](.claude/settings.json) runs
-[`.claude/log-session.py`](.claude/log-session.py), which writes a timestamped
-markdown log into [`.claude-logs/`](.claude-logs/): every prompt and every reply, verbatim,
-under a header of session stats. A `SessionStart` hook,
+Every Claude Code, Codex and Cursor session is logged to markdown **automatically**, in the
+template's own repo as in every play. The hooks in [`.claude/settings.json`](.claude/settings.json)
+run [`.claude/log-session.py`](.claude/log-session.py), the same logger every 8x repo uses, which
+writes a timestamped log into [`.claude-logs/`](.claude-logs/): every prompt, the agent's text
+and each tool call by name, and every reply. A `SessionStart` hook,
 [`.claude/session-brief.py`](.claude/session-brief.py), opens every session with the
-play's standing rules.
+play's standing rules. A new play clears the template's logs in its first setup step
+([Renaming for your play](#renaming-for-your-play), step 1).
 
-**The template repository itself keeps no logs.** In the template's own repo
-(package `app-template`, origin `8xsocial/starter-monorepo-template`) the logger writes
-nothing and says why, and CI (`npm run check:template`) fails if a log or an
-agent worktree is committed there. Any copy logs from its first session.
-
-In a play, you do two things:
+You do two things:
 
 1. **Approve the hooks once** — Claude Code asks you to trust them the first time.
 2. **Keep `.claude-logs/` committed and push it** so teammates can trace the build.
+   `.githooks/pre-push` refuses a push while a log is uncommitted.
 
 The same settings file denies Claude's Read tool on real env files (`.env`, `.env.local`,
 `.env.*.local`, `.env.production` and the rest), so secrets don't reach the chat by accident.
@@ -260,7 +256,7 @@ app-template/               # your play's name, once renamed
 ├── docs/                   # ENV_SETUP, LAUNCH_TODO, UPGRADING, EVENTS, PLAY_API, STANDARDS, rules/, memory/
 ├── scripts/                # the check:* gates
 ├── .claude/                # settings (env deny list + hooks), session-brief.py, log-session.py, skills/
-├── .claude-logs/           # Auto-written session logs (committed, in a play)
+├── .claude-logs/           # Auto-written session logs (committed)
 ├── .githooks/              # pre-commit (secrets) + commit-msg (Conventional Commits)
 └── .github/workflows/      # CI, database deploy, AI review
 ```

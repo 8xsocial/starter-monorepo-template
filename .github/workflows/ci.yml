@@ -53,8 +53,8 @@ jobs:
       - name: Check secrets
         run: npm run check:secrets
 
-      # The template repository keeps no session logs or agent worktrees; a copy
-      # of it (its own repository) commits its logs as usual and passes trivially.
+      # The template repository tracks no agent worktrees; a copy of it (its own
+      # repository) passes trivially.
       - name: Check the template is clean
         run: npm run check:template
 
