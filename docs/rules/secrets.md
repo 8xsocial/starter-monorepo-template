@@ -80,8 +80,7 @@ mobile, `apps/mobile/lib/env.ts` does the same for `EXPO_PUBLIC_*`, and ESLint r
   `.env.example` stays readable: it is committed, holds placeholders only, and `check:env`
   needs agents to keep it in step with the schema. A new real-env filename a play invents is
   added to that deny list and to `.gitignore`.
-- In a play, session transcripts are committed verbatim (`.claude-logs/`, `.codex-logs/`; the
-  template repository itself keeps none). A value that scrolled past in a session rides along
+- Session transcripts are committed verbatim (`.claude-logs/`, `.codex-logs/`). A value that scrolled past in a session rides along
   into history. If one did, redact it in the transcript
   before it is committed; a transcript never needs the real value.
 - **Docs and examples use obvious placeholders**: `<your-publishable-key>`, `REPLACE_WITH_…`,

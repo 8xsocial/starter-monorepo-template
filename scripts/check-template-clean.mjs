@@ -1,13 +1,12 @@
 #!/usr/bin/env node
-// Keeps the template repository free of session logs and agent worktrees.
+// Keeps the template repository free of agent worktrees.
 //
 // The template is handed to many engineers, and every play is cloned from it,
-// so whatever it tracks lands in every play's history. Session transcripts
-// (.claude-logs/, .codex-logs/) belong to the play whose work they record, not
-// to the template: .claude/log-session.py already writes nothing here, and
-// this check catches a log committed by hand or by another tool. An agent
-// worktree under .claude/worktrees/ is machine-local state that `git add -A`
-// can sweep in as an embedded repository.
+// so whatever it tracks lands in every play's history. An agent worktree under
+// .claude/worktrees/ is machine-local state that `git add -A` can sweep in as an
+// embedded repository. Session logs (.claude-logs/, .codex-logs/) are allowed:
+// the template logs its own sessions like every 8x repo, and a new play clears
+// them in its first setup step (README.md, "Renaming for your play").
 //
 // Two things identify the template: the root package.json is still named
 // "app-template", and the repository is the template's own (GITHUB_REPOSITORY
@@ -28,22 +27,10 @@ import { pathToFileURL } from 'node:url'
 export const TEMPLATE_PACKAGE_NAME = 'app-template'
 export const TEMPLATE_REPOSITORY = '8xsocial/starter-monorepo-template'
 
-const LOG_DIRS = ['.claude-logs', '.codex-logs']
-// What a log directory may hold in the template: the note that explains it,
-// and the placeholder that keeps the directory in a clone.
-const ALLOWED_IN_LOG_DIR = new Set(['README.md', '.gitkeep'])
 const WORKTREES_DIR = '.claude/worktrees'
 
 /** Why a tracked path must not be in the template, or null when it may be. */
 export function reasonToReject(path) {
-	const segments = path.split('/')
-	for (const dir of LOG_DIRS) {
-		const index = segments.indexOf(dir)
-		if (index === -1) continue
-		const rest = segments.slice(index + 1)
-		if (rest.length === 1 && ALLOWED_IN_LOG_DIR.has(rest[0])) return null
-		return `a session log (${dir}/)`
-	}
 	if (path === WORKTREES_DIR || path.startsWith(`${WORKTREES_DIR}/`)) {
 		return `an agent worktree (${WORKTREES_DIR}/)`
 	}
@@ -52,7 +39,7 @@ export function reasonToReject(path) {
 
 /**
  * The tracked paths that must not be in the template. Empty when the package
- * is not the template: a play's logs are its own.
+ * is not the template.
  */
 export function findTemplateLeaks({ packageName, trackedFiles }) {
 	if (packageName !== TEMPLATE_PACKAGE_NAME) return []
@@ -132,7 +119,7 @@ function main() {
 	const leaks = findTemplateLeaks({ packageName, trackedFiles })
 	if (leaks.length === 0) {
 		console.log(
-			`check-template-clean: the template tracks no session logs or worktrees (${trackedFiles.length} files checked).`
+			`check-template-clean: the template tracks no agent worktrees (${trackedFiles.length} files checked).`
 		)
 		process.exit(0)
 	}
@@ -141,10 +128,7 @@ function main() {
 		`check-template-clean: the template repository (root package "${TEMPLATE_PACKAGE_NAME}") must not track:`
 	)
 	for (const leak of leaks) console.error(`  ${leak.path}  — ${leak.reason}`)
-	console.error(
-		'\nUntrack them and keep your local copies with: git rm -r --cached <path>\n' +
-			'A copy of the template has its own repository, and commits its own logs as usual.'
-	)
+	console.error('\nUntrack them and keep your local copies with: git rm -r --cached <path>')
 	process.exit(1)
 }
 

@@ -20,8 +20,8 @@ The rename steps, with the commands, are in the root
 
 ## Rename and rebrand
 
-- [ ] Root `package.json` → `name` renamed from `app-template` (this switches Claude session
-      logging on)
+- [ ] Root `package.json` → `name` renamed from `app-template`, and the template's session logs
+      cleared (`find .claude-logs .codex-logs -type f ! -name README.md -delete`)
 - [ ] The `@app/` npm scope renamed everywhere `git grep -l '@app/'` finds it, except the
       committed migrations; `npm install` and `npm run typecheck` pass after
 - [ ] `packages/brand/brand.config.ts` → `preset`, `accent`, `appName`, `siteName`

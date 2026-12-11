@@ -33,6 +33,14 @@
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/session-brief.py\""
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && { git config --local core.hooksPath >/dev/null 2>&1 || git config --local core.hooksPath .githooks; } 2>/dev/null; true"
+          }
+        ]
       }
     ],
     "SessionEnd": [
@@ -40,7 +48,27 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/log-session.py\""
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/log-session.py\" || true"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/log-session.py\" || true"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/log-session.py\" || true"
           }
         ]
       }

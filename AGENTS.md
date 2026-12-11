@@ -268,7 +268,7 @@ The gates are exactly what CI runs on every pull request. Run them before you co
 
 ```bash
 npm run check:secrets    # every tracked file (the pre-commit hook scans staged ones)
-npm run check:template   # the template tracks no session logs or worktrees
+npm run check:template   # the template tracks no agent worktrees
 npm run typecheck        # web, mobile, @app/contract and @app/brand
 npm run lint             # 0 errors and 0 warnings (--max-warnings=0)
 npm run format:check     # Prettier (npm run format writes it)

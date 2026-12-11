@@ -1,19 +1,22 @@
 # Claude build logs
 
-This folder fills itself. At the **end of every Claude Code session**, the
-`SessionEnd` hook in [`.claude/settings.json`](../.claude/settings.json) runs
-[`.claude/log-session.py`](../.claude/log-session.py), which reads the session
-transcript and drops a timestamped markdown summary here, e.g.
-`2026-06-22_15-32-29_a87.md`.
+This folder fills itself. The hooks in [`.claude/settings.json`](../.claude/settings.json),
+[`.codex/hooks.json`](../.codex/hooks.json) and [`.cursor/hooks.json`](../.cursor/hooks.json)
+run [`.claude/log-session.py`](../.claude/log-session.py), the same logger every 8x
+repo uses, after every prompt and reply. It writes one timestamped markdown log
+per session here: the prompts, the agent's text, each tool call by name and
+target, and the replies, never a tool's output.
 
 You do two things:
 
-1. **Approve the hook once.** The first time you open Claude Code in this repo it
-   asks you to trust the project hook. Approve it, and from then on it writes a
-   log silently at the end of every session.
-2. **Keep this folder committed and push it.** The logs land on GitHub next to
-   the changes they describe, so any teammate can trace how the build was made
-   and pick it up cold.
+1. **Approve the hooks once.** Claude Code asks you to trust the project hooks
+   the first time; Codex runs them once you trust them with `/hooks`.
+2. **Keep this folder committed and push it.** `.githooks/pre-push` refuses a
+   push while a log here is uncommitted (skip once with `git push --no-verify`),
+   so the logs land on GitHub next to the changes they describe.
+
+The template's own logs are deleted when a play is set up (the root README,
+"Renaming for your play"); this README stays.
 
 ## Author attribution
 
@@ -32,5 +35,5 @@ To generate logs for past sessions that don't have one yet:
 
 ```bash
 python3 .claude/log-session.py --backfill          # skips sessions already logged
-python3 .claude/log-session.py --backfill --force  # regenerates all
+python3 .claude/log-session.py --backfill --force  # rewrites logs that exist
 ```

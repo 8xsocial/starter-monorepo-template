@@ -34,14 +34,14 @@ contract.
 
 ## Hooks
 
-`.claude/settings.json` configures two hooks and one permission rule:
+`.claude/settings.json` configures these hooks and one permission rule:
 
 - **`SessionStart`** runs `.claude/session-brief.py`, which puts this play's standing rules
   (the three non-negotiables: events first, the Play Stats API, money and entitlement on the
   server) and its two event registries into context at the top of every session.
-- **`SessionEnd`** runs `.claude/log-session.py`, which writes the session's log to
-  `.claude-logs/`: every prompt and every text reply, verbatim. In the template repository
-  itself (root package named `app-template`) it writes nothing and prints why.
+- **`UserPromptSubmit`, `Stop` and `SessionEnd`** run `.claude/log-session.py`, which writes
+  the session's log to `.claude-logs/` (see Session logs below). A second `SessionStart` hook
+  points git at `.githooks` when the clone has no `core.hooksPath` yet.
 - **Reading the real env files is denied** (`.env`, `.env.local`, `.env.*.local` and the
   per-environment names; `.env.example` stays readable), so secrets never reach the
   conversation. The deny list binds Claude Code's file-reading tools only: it does not stop a
@@ -50,16 +50,28 @@ contract.
 
 ## Session logs
 
-In a play, `.claude-logs/` is tracked, not gitignored: the transcript of the session that
-produced a change ships on the branch with it. Stage it immediately before `git push`,
-separately from the code commit, and end each session with the logs pushed.
-`npm run logs:backfill` writes older sessions. The pre-commit hook scans transcripts for secrets like any other file; if a real value
+`.claude-logs/` is tracked, not gitignored — the transcript for the session
+that produced a change belongs on the branch that ships it. Every agent logs
+there (Claude Code, Codex, Cursor), each log's frontmatter naming it;
+`.codex-logs/` holds older Codex logs and is tracked the same way. Stage them
+immediately before every `git push`, separately from the code commit.
+`.githooks/pre-push` refuses the push while either has uncommitted files; it
+first backfills the sessions that ran in this checkout on this branch, and a
+backfill error prints a warning rather than blocking. Skip it once with
+`git push --no-verify`.
+
+Written by `.claude/log-session.py`, the same file in every 8x repo (change it
+in all of them or none), run by the hooks in `.claude/settings.json`,
+`.codex/hooks.json` and `.cursor/hooks.json`. A log keeps the prompts, the
+agent's text and each tool call by name and target, never a tool's output.
+`python3 .claude/log-session.py --backfill` picks up sessions that were never
+logged.
+The pre-commit hook scans transcripts for secrets like any other file; if a real value
 scrolled past, redact it in the transcript rather than allowlisting it
 ([docs/rules/secrets.md](docs/rules/secrets.md)).
 
-The template repository keeps no logs of its own: nothing is written in the template's own repo
-(package `app-template` and origin `8xsocial/starter-monorepo-template`), and `npm run check:template`
-fails its CI if a log is committed there anyway. Every copy logs from its first session.
+The template repository logs its own sessions too. A new play deletes them in its first
+setup step (README.md, "Renaming for your play"), so it starts with none.
 
 ## Memory
 
